@@ -1,0 +1,24 @@
+name: Autodeploy on push to main
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release_${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-service:
+    uses: ./.github/workflows/nodejs-service.yml
+    secrets:
+      inherit
+
+  deploy-shared:
+    uses: ./.github/workflows/trigger-shared-deployment.yml
+    needs: build-service
+    with:
+      tag: ${{ needs.build-service.outputs.image-tag }}
+

@@ -1,0 +1,58 @@
+name: Node.js service workflow
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  # Grouped by ref (branch/tag name) not to cancel other jobs running for other feature branches
+  group: nodejs_service_${{ github.ref }}
+  # > cancel any currently running job or workflow in the same concurrency group
+  # in case of multiple pushes to the same branch, we just need the latest, so cancel all previous
+  cancel-in-progress: true
+
+env:
+  service_name: "k6-script-validation"
+
+jobs:
+  build-nodejs-service:
+    name: Build Node.js service
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run type check
+        run: npm run type-check
+
+      - name: Run linting
+        run: npm run lint
+
+      - name: Run tests
+        run: npm run test:coverage
+
+      - name: Build application
+        run: npm run build
+
+      - name: Create build archive
+        run: |
+          tar -cvzf build.tar.gz dist package.json package-lock.json
+
+      - name: Preserve build archive
+        uses: actions/upload-artifact@v5
+        with:
+          name: build
+          path: build.tar.gz
+
+  # Docker build/push removed to avoid org-specific actions.

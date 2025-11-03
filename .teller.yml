@@ -1,0 +1,10 @@
+providers:
+  gsm:
+    kind: google_secretmanager
+    maps:
+    - id: shared
+      path: projects/592763168884
+      keys:
+        # TELLER_SAMPLE_SECRET is the secret name in Google Secret Manager which
+        # will be loaded into the environment variable APP_SECRET
+        TELLER_SAMPLE_SECRET: APP_SECRET
