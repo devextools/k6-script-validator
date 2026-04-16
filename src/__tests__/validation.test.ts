@@ -129,7 +129,23 @@ export default function() {
 
       expect(response.body.valid).toBe(false);
       expect(response.body.message).toBe('Script validation failed');
-      expect(response.body.errors[0]).toMatch(/Script must import at least one protocol module/);
+      expect(response.body.errors[0]).toMatch(/Script must import at least one load test module/);
+    });
+
+    it('should allow browser-only script', async () => {
+      const script = `import { browser } from 'k6/browser';
+export default async function() {
+  const page = await browser.newPage();
+  await page.close();
+}`;
+
+      const response = await request(app)
+        .post('/api/v1/validate')
+        .field('script', script)
+        .expect(200);
+
+      expect(response.body.valid).toBe(true);
+      expect(response.body.errors).toHaveLength(0);
     });
   });
 

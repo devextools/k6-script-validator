@@ -58,9 +58,9 @@ async function validateScript(script: string): Promise<ValidateResponse> {
       errors.push('Script must contain at least one K6 import (e.g., import http from \'k6/http\')');
     }
     
-    // Check for at least one protocol module for load testing
+    // Check for at least one load-test-capable module
     if (!analysis.hasProtocolImports) {
-      errors.push('Script must import at least one protocol module (k6/http, k6/ws, or k6/net/grpc)');
+      errors.push('Script must import at least one load test module (k6/http, k6/ws, k6/net/grpc, or k6/browser)');
     }
     
     // Check for exported function (analyzed in same pass)

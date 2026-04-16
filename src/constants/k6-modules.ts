@@ -3,8 +3,9 @@
  */
 export const K6_PROTOCOL_MODULES = [
   'k6/http',
-  'k6/ws', 
-  'k6/net/grpc'
+  'k6/ws',
+  'k6/net/grpc',
+  'k6/browser'
 ] as const;
 
 /**
@@ -21,7 +22,7 @@ export const K6_MODULES = {
   },
   
   /**
-   * Check if module is a protocol module (http, ws, grpc)
+   * Check if module is a load-test-capable module (http, ws, grpc, browser)
    */
   isProtocolModule: (moduleName: string): boolean => {
     return (K6_PROTOCOL_MODULES as readonly string[]).includes(moduleName);

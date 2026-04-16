@@ -69,6 +69,19 @@ describe('ImportAnalyzer', () => {
       expect(result.hasProtocolImports).toBe(true);
     });
 
+    it('should identify browser module as load-test-capable', () => {
+      const script = `
+        import { browser } from 'k6/browser';
+        export default async function() {}
+      `;
+
+      const result = ImportAnalyzer.analyzeScript(script);
+
+      expect(result.valid).toBe(true);
+      expect(result.hasK6Imports).toBe(true);
+      expect(result.hasProtocolImports).toBe(true);
+    });
+
   });
 
   describe('export function detection', () => {
